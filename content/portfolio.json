@@ -1,0 +1,208 @@
+{
+  "settings": {
+    "brandName": "Ying Spatial Studio",
+    "subtitle": "Geospatial & Environmental Portfolio",
+    "authorAttribution": "",
+    "watermarkDefault": true,
+    "watermarkText": ""
+  },
+  "projects": [
+    {
+      "title": "Rift Valley fever outbreak records",
+      "category": "GIS & Cartography",
+      "origin": "Coursework project",
+      "figures": [
+        {
+          "fileId": "outbreak-plate",
+          "label": "Outbreak records",
+          "caption": "2026 reconstruction of the 2023 coursework map.",
+          "page": [
+            864,
+            612
+          ],
+          "crop": [
+            146,
+            127,
+            325,
+            386
+          ]
+        },
+        {
+          "fileId": "regional-plate",
+          "label": "Regional layers",
+          "caption": "Original 2023 working figure with administrative boundaries, outbreak records and reference cities.",
+          "page": [
+            864,
+            612
+          ],
+          "crop": [
+            185,
+            163,
+            270,
+            239
+          ]
+        },
+        {
+          "fileId": "continental-plate",
+          "label": "Continental context",
+          "caption": "Original 2023 locator with African administrative boundaries and East African reference cities.",
+          "page": [
+            864,
+            612
+          ],
+          "crop": [
+            110,
+            96,
+            422,
+            404
+          ]
+        }
+      ],
+      "summary": "Two original coursework maps and a later reconstruction of reported outbreaks across Kenya and Tanzania.",
+      "description": "The 2023 University of Edinburgh coursework includes a continental locator and a regional working map. The 2026 portfolio reconstruction revisits the same mapping question with a simpler administrative map and an explicit legend.",
+      "methods": "The reconstruction groups course records from November 2006 through March 2007 by location and country, then displays record counts by administrative unit. Its notes report 87 matched rows. The map uses a local azimuthal equidistant projection centred on 36°E, 3°S.",
+      "software": "The original working figures do not identify the GIS software or its version.",
+      "sources": "Course materials: RVF_data.csv, Admin_Africa and 10cities. The source package does not establish redistribution rights. Only the portfolio previews are available here.",
+      "limitations": "The mapped values count reports. A location may appear more than once, and an area with zero records may still have had disease. These data do not provide incidence or population-adjusted risk. The boundaries are historical. WGS 84 was assumed where the administrative layer lacked a recorded CRS.",
+      "role": "GIS coursework and original working figures, 2023. Cartographic reconstruction, 2026.",
+      "location": "Kenya & Tanzania",
+      "date": "2023 / 2026",
+      "status": "finished",
+      "id": "east-africa-coursework",
+      "approved": true,
+      "coverId": "outbreak-plate",
+      "files": [
+        {
+          "id": "outbreak-plate",
+          "name": "Outbreak records.png",
+          "mime": "image/png",
+          "size": 282856,
+          "hasPreview": true,
+          "publicDownload": false
+        },
+        {
+          "id": "regional-plate",
+          "name": "Regional layers.png",
+          "mime": "image/png",
+          "size": 444754,
+          "hasPreview": true,
+          "publicDownload": false
+        },
+        {
+          "id": "continental-plate",
+          "name": "Continental context.png",
+          "mime": "image/png",
+          "size": 464692,
+          "hasPreview": true,
+          "publicDownload": false
+        }
+      ]
+    },
+    {
+      "title": "Wildlife sightings",
+      "category": "Biodiversity & Environmental Science",
+      "origin": "Practice demonstration",
+      "figures": [
+        {
+          "fileId": "sightings-plate",
+          "label": "Wildlife sightings",
+          "caption": "Proportional symbols for synthetic group sizes.",
+          "page": [
+            842.4,
+            597.6
+          ],
+          "crop": [
+            81,
+            120,
+            468,
+            405
+          ]
+        }
+      ],
+      "summary": "A proportional-symbol map for comparing group sizes along an illustrative survey track.",
+      "description": "Each circle represents a synthetic sighting. The legend gives readers reference group sizes so that they can compare symbols along the track. The locator places the exercise in Kenya.",
+      "methods": "Circle area represents group size. The plate layers the observation symbols, survey track and boundary over a quarter-degree reference grid. Coordinates are supplied in WGS 84 and displayed in WGS 84 / UTM zone 37S.",
+      "software": "Python and Matplotlib 3.10.8, as identified in the supplied map export.",
+      "sources": "Synthetic field observations and survey geometry. Country context from Natural Earth at 1:110 million, credited as public domain in the map.",
+      "limitations": "All sighting locations and group sizes are illustrative. The symbols show group size at individual points. No population density, abundance estimate or actual wildlife distribution can be inferred.",
+      "role": "Portfolio cartography demonstration using synthetic observations.",
+      "location": "Kenya · illustrative study area",
+      "date": "2026",
+      "status": "finished",
+      "id": "wildlife-sightings",
+      "approved": true,
+      "coverId": "sightings-plate",
+      "files": [
+        {
+          "id": "sightings-plate",
+          "name": "Wildlife sightings.png",
+          "mime": "image/png",
+          "size": 238522,
+          "hasPreview": true,
+          "publicDownload": false
+        },
+        {
+          "id": "sightings-pdf",
+          "name": "Wildlife sightings - portfolio edition.pdf",
+          "mime": "application/pdf",
+          "size": 237687,
+          "hasPreview": false,
+          "publicDownload": true
+        }
+      ]
+    },
+    {
+      "title": "Threat distribution",
+      "category": "Biodiversity & Environmental Science",
+      "origin": "Practice demonstration",
+      "figures": [
+        {
+          "fileId": "threats-plate",
+          "label": "Threat distribution",
+          "caption": "Categorical symbols for synthetic field observations.",
+          "page": [
+            842.4,
+            597.6
+          ],
+          "crop": [
+            81,
+            120,
+            468,
+            405
+          ]
+        }
+      ],
+      "summary": "A categorical observation map using distinct shapes for three types of environmental pressure.",
+      "description": "The plate displays illustrative records of grazing pressure, vegetation clearing and erosion. The three symbol shapes keep the categories distinguishable alongside the survey track.",
+      "methods": "Each synthetic field observation is assigned a shape and colour by category. The symbols are displayed with the survey track, boundary, quarter-degree grid and Kenya locator. Input coordinates use WGS 84. The map uses WGS 84 / UTM zone 37S.",
+      "software": "Python and Matplotlib 3.10.8, as identified in the supplied map export.",
+      "sources": "Synthetic observations and survey geometry. The Kenya locator uses Natural Earth country context at 1:110 million, credited as public domain in the map.",
+      "limitations": "The points illustrate symbol design and category occurrence. They do not represent measured threats, severity, habitat condition or a quantitative risk assessment.",
+      "role": "Portfolio cartography demonstration using synthetic observations.",
+      "location": "Kenya · illustrative study area",
+      "date": "2026",
+      "status": "finished",
+      "id": "threat-distribution",
+      "approved": true,
+      "coverId": "threats-plate",
+      "files": [
+        {
+          "id": "threats-plate",
+          "name": "Threat distribution.png",
+          "mime": "image/png",
+          "size": 223021,
+          "hasPreview": true,
+          "publicDownload": false
+        },
+        {
+          "id": "threats-pdf",
+          "name": "Threat distribution - portfolio edition.pdf",
+          "mime": "application/pdf",
+          "size": 221886,
+          "hasPreview": false,
+          "publicDownload": true
+        }
+      ]
+    }
+  ]
+}

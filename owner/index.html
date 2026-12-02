@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Owner studio · Ying Spatial Studio</title><link rel="icon" href="../src/design/favicon.svg">
+<link rel="stylesheet" href="../src/styles/globals.css"><link rel="stylesheet" href="owner.css"></head>
+<body class="studio-shell">
+<header class="studio-header"><strong id="owner-brand">Ying Spatial Studio</strong><div><span class="private-chip">Local owner studio</span><a class="button secondary small" href="../docs/index.html">Visitor preview</a></div></header>
+<main class="owner-main">
+<h1>Owner studio</h1><p>Open the <code>content</code> folder from your extracted working copy. Changes are saved on this device. Build the site to update the visitor edition.</p>
+<div class="owner-actions"><button class="button primary" id="open" type="button">Open content folder</button><button class="button secondary" id="save" type="button" disabled>Save working copy</button></div>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="workspace" hidden>
+<details class="editor owner-panel" id="brand-settings"><summary>Brand &amp; attribution</summary><div id="brand-fields" class="editor-fields"></div></details>
+<section class="editor owner-panel"><div class="owner-bar"><h2>Project library</h2><button type="button" id="new" class="button secondary small">New project</button></div><div id="project-list"></div></section>
+<section id="project-editor" class="editor owner-panel" hidden><h2 id="project-heading">Project details</h2><div class="editor-fields" id="project-fields"></div>
+<h3>Maps &amp; selected PDFs</h3><div id="file-list"></div>
+<div class="editor-fields"><label class="checkbox-label"><input id="watermark" type="checkbox">Embed the studio watermark on new image previews</label><label>Add display images or portfolio PDF editions<input type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" id="add-files"></label></div>
+<div class="owner-actions"><button id="approval" type="button" class="button primary">Approve finished project</button><button type="button" class="text-button danger" id="delete-project">Delete project</button></div></section>
+</div></main><script defer src="image-preview.js"></script><script defer src="editor.js"></script></body></html>
