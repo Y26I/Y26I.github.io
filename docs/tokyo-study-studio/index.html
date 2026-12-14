@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src blob: data:; media-src blob:; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-BAb2QQ62Y/9ArToF8PYcNVJxJQ+0lJ/vsc7um+lDlco=' 'sha256-/qLauAhruNbPZD45Sh1RNDXvFpXJLUfs100BbFEIGaU='"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f1f6fe"><meta name="robots" content="noindex,nofollow,noarchive"><title>我的空间 · My Space</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src blob: data:; media-src blob:; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-8xRQZB272YwlP5uzwcb7TLuMEv7kP56EvSvstdqvYqU=' 'sha256-/qLauAhruNbPZD45Sh1RNDXvFpXJLUfs100BbFEIGaU='"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f1f6fe"><meta name="robots" content="noindex,nofollow,noarchive"><title>我的空间 · My Space</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233867b2'/%3E%3Cpath d='M18 48V16L32 33L46 16V48' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#213958;background:#f1f6fe}button,input{font:inherit}button{cursor:pointer}
@@ -143,7 +143,7 @@ async function transferSpace(material, start) {
     const db=await req(r);db.onversionchange=()=>db.close();return db;
   }
   const readHead=db=>req(db.transaction('vault').objectStore('vault').get('head'));
-  async function commit(db,prior,head,parts){
+  async function commit(db,prior,head,parts,replacements){
     await new Promise((ok,fail)=>{
       let reason='没有保存。请检查本机可用空间后重试。';
       const tx=db.transaction('vault','readwrite'), store=tx.objectStore('vault');
@@ -152,7 +152,10 @@ async function transferSpace(material, start) {
       q.onsuccess=()=>{
         if(q.result?.id!==prior?.id){reason='另一个窗口刚更新了资料，请刷新后重试。';tx.abort();return}
         try{
-          for(const [name,body] of parts)store.add(body,name);
+          for(const [name,body] of parts){
+            if(replacements.has(name))store.put(body,name);
+            else store.add(body,name);
+          }
           store.put(head,'head');
         }catch{tx.abort()}
       };
@@ -167,7 +170,7 @@ async function transferSpace(material, start) {
     const audio=new Map(),names=new Map(local.blobs.map(b=>[b.key,b]));
     for(const song of local.music)audio.set(names.get(song.media).sha256,song);
     const used=new Set(local.music.map(t=>t.id));
-    let songs=0,notes=0,skipped=0;
+    let songs=0,notes=0,skipped=0,replaced=0;
     if(source){
       const ids=new Set(local.records.map(r=>r.id));
       for(const r of source.state.records)if(!ids.has(r.id)){
@@ -189,6 +192,21 @@ async function transferSpace(material, start) {
         }
         skipped++;return;
       }
+      // Only update the exact previous recording identified by an authenticated
+      // backup. Never identify matches by title, list position or file name alone.
+      const previous=t.folder==='childhood'&&t.replacesSha256&&audio.get(t.replacesSha256);
+      if(previous && previous.folder==='childhood' && Number.isSafeInteger(t.trackNumber) &&
+         t.trackNumber>0 && t.trackNumber===previous.trackNumber &&
+         t.mime==='audio/mpeg' && /\.mp3$/i.test(t.filename) && !cover &&
+         local.music.filter(x=>x.media===previous.media).length===1){
+        await put(previous.media,t.mime,body,t.replacesSha256);
+        if(previous.title===t.previousTitle)previous.title=t.title;
+        Object.assign(previous,{filename:t.filename,size:body.length,mime:t.mime,
+          replacesSha256:t.replacesSha256,previousTitle:t.previousTitle,
+          revision:Math.max((previous.revision||1)+1,t.revision||1)});
+        audio.delete(t.replacesSha256);
+        audio.set(digest,previous);replaced++;return;
+      }
       const id=!t.id||used.has(t.id)||!/^[a-z0-9_-]{1,150}$/i.test(t.id||'')?crypto.randomUUID():t.id;
       used.add(id);
       const media='media-'+id, art=cover?'cover-'+id:null;
@@ -198,7 +216,7 @@ async function transferSpace(material, start) {
       local.music.push(track);audio.set(digest,track);songs++;
     }
     if(source)for(const t of source.state.music){
-      show('正在核对录音 '+(songs+skipped+1)+' / '+source.state.music.length);
+      show('正在核对录音 '+(songs+skipped+replaced+1)+' / '+source.state.music.length);
       const part=source.parts.get(t.media).b;
       const cover=t.cover?{mime:source.parts.get(t.cover).b.mime,bytes:await source.extract(t.cover)}:null;
       const data=await source.extract(t.media);
@@ -213,7 +231,7 @@ async function transferSpace(material, start) {
       show('正在核对 '+details.title);
       await add({...details,folder:'childhood',year:null,filename:f.name.slice(0,-4).slice(0,170)+'.mp3',mime:'audio/mpeg'},await hash(bytes),bytes,null);
     }
-    return {songs,notes,skipped};
+    return {songs,notes,skipped,replaced};
   }
   async function merge(backup,files,show) {
     const db=await dbOpen();
@@ -224,8 +242,17 @@ async function transferSpace(material, start) {
       const state=previous?parse(await unpack(key,'manifest',previous.body)):{version:1,records:[],music:[],files:[],blobs:[],legacy:null};
       const source=backup?await fromBackup(backup):null;
       const parts=new Map(), names=new Set(state.blobs.map(b=>b.key));
-      const put=async (name,mime,bytes)=>{
-        if(names.has(name)||parts.has(name))malformed();
+      const replacements=new Set();
+      const put=async (name,mime,bytes,oldHash)=>{
+        if(parts.has(name))malformed();
+        if(oldHash){
+          const previousPart=state.blobs.find(b=>b.key===name);
+          if(!name.startsWith('media-')||!previousPart||previousPart.sha256!==oldHash)malformed();
+          const stored=await req(db.transaction('vault').objectStore('vault').get(name));
+          if(!stored||await hash(await unpack(key,name,stored))!==oldHash)malformed();
+          state.blobs.splice(state.blobs.indexOf(previousPart),1);
+          replacements.add(name);
+        }else if(names.has(name))malformed();
         const body=await pack(key,name,bytes);
         state.blobs.push({key:name,mime,size:bytes.length,sha256:await hash(bytes)});
         parts.set(name,body);
@@ -234,7 +261,7 @@ async function transferSpace(material, start) {
       if(encode(JSON.stringify(state)).length>33554400)throw Error('资料索引过大，无法生成可恢复的备份。');
       const manifest=encode(JSON.stringify(state));parse(manifest);
       const next={id:crypto.randomUUID(),salt,body:await pack(key,'manifest',manifest)};
-      await commit(db,previous,next,parts);
+      await commit(db,previous,next,parts,replacements);
       const stored=await readHead(db);
       if(stored?.id!==next.id)throw Error('暂时无法确认保存，请重新打开查看。');
       const saved=parse(await unpack(key,'manifest',stored.body));
@@ -351,7 +378,7 @@ async function transferSpace(material, start) {
   }
   const area=document.querySelector('#gate .in');
   area.innerHTML='<div class="label">我的空间 · 本机迁移</div><h1>合并导入</h1>'+
-    '<p>保留本机已有的笔记和录音，只补充缺少的内容。重复的音频会自动跳过。</p>'+
+    '<p>保留本机笔记和个人演唱，跳过重复音频。若备份标明了「童年回忆」的新版，只有与旧文件完全匹配的曲目才会被替换。</p>'+
     '<form id="ms-import"><label class="ms-file">加密备份 · .myspace<input type="file" id="ms-backup"></label>'+
     '<label class="ms-file">童年回忆 · 可多选 MP3<input type="file" multiple accept=".mp3,audio/mpeg" id="ms-tracks"></label>'+
     '<p class="ms-note" id="ms-progress" role="status" aria-live="polite">首次使用这台设备时，请选一份完整备份。已经恢复过的设备可以只添加音乐。</p>'+
@@ -400,7 +427,7 @@ async function transferSpace(material, start) {
       done=true;clear();
       for(const input of form.querySelectorAll('.ms-file'))input.hidden=true;
       skip.hidden=true;go.textContent='打开我的音乐';
-      progress('已回读校验。本机共 '+r.total+' 首，其中童年回忆 '+r.child+' 首。新增 '+r.songs+' 首、'+r.notes+' 条笔记，跳过 '+r.skipped+' 首重复录音。');
+      progress('已回读校验。本机共 '+r.total+' 首，其中童年回忆 '+r.child+' 首。替换 '+r.replaced+' 首，新增 '+r.songs+' 首、'+r.notes+' 条笔记，跳过 '+r.skipped+' 首重复录音。');
     }catch(e){note.classList.add('ms-error');progress(e.message||'无法确认保存，请保留原文件。')}
     finally{hold(false)}
   };
